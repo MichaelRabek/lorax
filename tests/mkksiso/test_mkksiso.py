@@ -5,13 +5,12 @@ import random
 import shutil
 import subprocess
 import tempfile
-import time
 import unittest
 
 from mkksiso import AlterKernelArgs, JoinKernelArgs, SplitCmdline, quote, WrapKernelArgs
 from mkksiso import GetCmdline, ListKernelArgs, udev_escape
 from mkksiso import EditIsolinux, EditGrub2, EditS390
-from mkksiso import CheckDiscinfo, GetISODetails, ExtractISOFiles, MakeKickstartISO
+from mkksiso import GetISODetails, ExtractISOFiles, MakeKickstartISO
 from pylorax.cmdline.mkefiboot import mkefiboot
 
 
@@ -88,39 +87,6 @@ console=tty1 quiet rhgb
         self.assertEqual(GetCmdline("\t\tinitrd /images/pxeboot/initrd.img", ["linuxefi", "linux"]),
                         ("", "\t\tinitrd /images/pxeboot/initrd.img"))
 
-    def test_CheckDiscinfo(self):
-        with tempfile.TemporaryDirectory(prefix="mkksiso-") as tmpdir:
-            with open(tmpdir + "/.discinfo.good", "wt") as f:
-                f.write(str(time.time()) + "\n")
-                f.write("Fedora mkksiso discinfo test\n")
-                f.write(os.uname().machine + "\n")
-                f.close()
-
-            with open(tmpdir + "/.discinfo.bad", "wt") as f:
-                f.write(str(time.time()) + "\n")
-                f.write("Fedora mkksiso discinfo test\n")
-                f.write("NOT_AN_ARCH\n")
-                f.close()
-
-            # Should not raise an error
-            CheckDiscinfo(tmpdir + "/.discinfo.good")
-
-            # Raises an error
-            with self.assertRaises(RuntimeError):
-                CheckDiscinfo(tmpdir + "/.discinfo.bad")
-
-    @unittest.skipIf(os.uname().machine != "x86_64", "Not an x86_64 system")
-    def test_CheckDiscinfoX86(self):
-        # Write a fake microarchitecture and make sure it still passes
-        with tempfile.TemporaryDirectory(prefix="mkksiso-") as tmpdir:
-            with open(tmpdir + "/.discinfo.good", "wt") as f:
-                f.write(str(time.time()) + "\n")
-                f.write("Fedora mkksiso discinfo test\n")
-                f.write(os.uname().machine + "_v999\n")
-                f.close()
-
-            # Should not raise an error
-            CheckDiscinfo(tmpdir + "/.discinfo.good")
 
 class MkefibootTestCase(unittest.TestCase):
     def test_mkefiboot_uses_mtools_on_image_file(self):

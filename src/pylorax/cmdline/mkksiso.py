@@ -415,26 +415,6 @@ def EditS390(rm_args, add_args, replace_list, tmpdir):
         os.replace(orig_cfg + ".new", orig_cfg)
 
 
-def CheckDiscinfo(path):
-    """
-    If the ISO contains a .discinfo file, check the arch against the host arch
-
-    Raises a RuntimeError if the arch does not match
-    """
-    ## TODO -- is this even needed with the new method of rebuilding the iso?
-    if os.path.exists(path):
-        with open(path) as f:
-            discinfo = [l.strip() for l in f.readlines()]
-
-        log.info("iso arch = %s", discinfo[2])
-        log.info("host arch = %s", os.uname().machine)
-        # Allow x86_64 microarchitectures
-        if os.uname().machine == "x86_64" and discinfo[2].startswith(os.uname().machine):
-            return
-        if os.uname().machine != discinfo[2]:
-            raise RuntimeError("iso arch does not match the host arch.")
-
-
 def MakeKickstartISO(input_iso, output_iso, ks="", updates_image="", add_paths=None,
                     cmdline="", rm_args="", new_volid="", replace_list=None, implantmd5=True,
                     skip_efi=False, source_date_epoch=None):
@@ -456,7 +436,7 @@ def MakeKickstartISO(input_iso, output_iso, ks="", updates_image="", add_paths=N
         log.debug("    %s", f)
 
     # Extract files that match the known config files.
-    known_configs = set([".discinfo", "isolinux/isolinux.cfg",
+    known_configs = set(["isolinux/isolinux.cfg",
                          "boot/grub2/grub.cfg", "boot/grub/grub.cfg",
                          "EFI/BOOT/BOOT.conf", "EFI/BOOT/grub.cfg",
                          "images/generic.prm", "images/cdboot.prm",
@@ -464,7 +444,6 @@ def MakeKickstartISO(input_iso, output_iso, ks="", updates_image="", add_paths=N
     extract_files = set(files) & known_configs
     with tempfile.TemporaryDirectory(prefix="mkksiso-") as tmpdir:
         ExtractISOFiles(input_iso, extract_files, tmpdir)
-        CheckDiscinfo(tmpdir + "/.discinfo")
         new_volid = new_volid or old_volid
         log.info("Volume Id = %s", new_volid)
 

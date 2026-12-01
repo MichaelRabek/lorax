@@ -9,10 +9,6 @@ you can add a kickstart to a boot.iso and the kickstart will be executed when
 the iso is booted. If the original iso was created with EFI and Mac support the
 kickstart boot.iso will include this support as well.
 
-``mkksiso`` The host system architecture needs to match that of the iso.
-``mkksiso`` will raise an error if it finds a .discinfo on the iso with a
-mismatched arch.
-
 Starting with version 38.4, ``mkksiso`` required root to update the embedded
 EFI boot image and create a fully bootable UEFI iso. It now uses ``mkfs.fat``
 and ``mtools`` to update the image as a regular user. Pass ``--skip-mkefiboot``
